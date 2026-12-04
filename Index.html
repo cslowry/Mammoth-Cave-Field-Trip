@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mammoth Cave Field Guide: Landscape, Geology, the Historic Route, and Cave Life</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+#mc-guide{--ink:#1f2933;--muted:#52606d;--line:#d9e2ec;--bg:#ffffff;--soft:#f5f7fa;--accent:#0b6e4f;--accent2:#1d4e89;--warn:#9a3412;
+  --cap:#d9b26f;--girkin:#9ec9e2;--stegen:#5b9bd5;--stlouis:#2f6690;--older:#8d99ae;--cave:#202124;--sed:#e9c46a;--water:#3a86ff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.6;max-width:1000px;margin:0 auto;padding:0 16px 48px;background:var(--bg);font-size:17px}
+#mc-guide *{box-sizing:border-box}
+#mc-guide h1{font-size:2rem;line-height:1.2;margin:28px 0 6px}
+#mc-guide h2{font-size:1.45rem;margin:44px 0 10px;padding-top:12px;border-top:2px solid var(--line)}
+#mc-guide h3{font-size:1.1rem;margin:22px 0 6px}
+#mc-guide p{margin:0 0 12px}
+#mc-guide a{color:var(--accent2)}
+#mc-guide .sub{color:var(--muted);font-size:1.05rem;margin:0 0 18px}
+#mc-guide .src{background:#fff8e6;border:1px solid #f0d48a;border-radius:10px;padding:14px 16px;font-size:.93rem;margin:16px 0}
+#mc-guide .src strong{color:#7a5300}
+#mc-guide .note{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;font-size:.95rem;margin:12px 0}
+#mc-guide .update{background:#eef6ff;border-left:4px solid var(--accent2);padding:10px 14px;border-radius:6px;font-size:.93rem;margin:12px 0}
+#mc-guide .q{background:#f3f0ff;border-left:4px solid #6d28d9;padding:10px 14px;border-radius:6px;font-size:.95rem;margin:12px 0}
+#mc-guide .q b{color:#5b21b6}
+#mc-guide figure{margin:16px 0}
+#mc-guide figure img{width:100%;height:auto;border-radius:8px;display:block;background:var(--soft);min-height:60px}
+#mc-guide figcaption,#mc-guide .credit{font-size:.82rem;color:var(--muted);margin-top:6px;line-height:1.45}
+#mc-guide .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#mc-guide .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){#mc-guide .two,#mc-guide .three{grid-template-columns:1fr}}
+#mc-guide .toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;padding:0;list-style:none}
+#mc-guide .toc a{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:.88rem;color:var(--ink);background:#fff}
+#mc-guide .toc a:hover{border-color:var(--accent);color:var(--accent)}
+#mc-guide #mc-map{height:520px;border-radius:10px;border:1px solid var(--line);z-index:0}
+#mc-guide .mapbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:.9rem;margin:8px 0;color:var(--muted)}
+#mc-guide .mapbar label{display:flex;gap:6px;align-items:center}
+#mc-guide .panel{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff;min-height:84px;font-size:.95rem}
+#mc-guide .panel h4{margin:0 0 4px;font-size:1rem}
+#mc-guide svg text{font-family:inherit}
+#mc-guide .svgwrap{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;overflow-x:auto}
+#mc-guide .clickable{cursor:pointer}
+#mc-guide .clickable:hover{filter:brightness(1.15)}
+#mc-guide .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.84rem;color:var(--muted);margin:8px 2px}
+#mc-guide .legend span{display:inline-flex;align-items:center;gap:6px}
+#mc-guide .sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+#mc-guide .col{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#mc-guide .unit{display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:.88rem;font-weight:600;color:#10243e;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.6)}
+#mc-guide .unit:hover,#mc-guide .unit.on{outline:3px solid #f59e0b;outline-offset:-3px}
+#mc-guide .unit small{font-weight:400}
+#mc-guide .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+#mc-guide .card h4{margin:6px 0 4px}
+#mc-guide .card p{font-size:.92rem;margin:0}
+#mc-guide .stops{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+#mc-guide .stops button{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:.88rem;cursor:pointer;display:flex;gap:8px;align-items:center}
+#mc-guide .stops button.on{border-color:#f59e0b;background:#fffbeb}
+#mc-guide .dot{width:22px;height:22px;border-radius:50%;color:#fff;font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#mc-guide .calc{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+@media (max-width:760px){#mc-guide .calc{grid-template-columns:1fr}}
+#mc-guide input[type=range]{width:100%}
+#mc-guide .big{font-size:1.7rem;font-weight:700;color:var(--accent)}
+#mc-guide .game{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#mc-guide .game .card .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#mc-guide .game button{font:inherit;font-size:.8rem;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--soft);cursor:pointer}
+#mc-guide .game .ok{color:#0b6e4f;font-weight:600;font-size:.86rem;margin-top:6px}
+#mc-guide .game .no{color:#9a3412;font-weight:600;font-size:.86rem;margin-top:6px}
+#mc-guide table{border-collapse:collapse;width:100%;font-size:.9rem;margin:8px 0}
+#mc-guide th,#mc-guide td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+#mc-guide th{background:var(--soft)}
+#mc-guide .sources li{margin-bottom:6px;font-size:.9rem}
+#mc-guide .leaflet-popup-content{font-size:.9rem;line-height:1.45}
+#mc-guide .leaflet-popup-content h4{margin:0 0 4px;font-size:1rem}
+#mc-guide .pin{background:#0b6e4f;color:#fff;border:2px solid #fff;border-radius:50%;width:26px!important;height:26px!important;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+#mc-guide .pin.spring{background:#1d4e89}
+#mc-guide .pin.karst{background:#9a3412}
+</style>
+</head>
+<body>
+<div id="mc-guide">
+
+<h1>Mammoth Cave Field Guide</h1>
+<p class="sub">Landscape, rock layers, the Historic Route, and cave life — an interactive study guide for geology and hydrology students</p>
+
+<div class="src">
+<strong>Where this page comes from.</strong> This is an original study guide based on the field trip guide
+<em>“Mammoth Cave National Park Tour”</em> by Rickard S. Toomey III and Rick Olson, published in
+<a href="https://pubs.usgs.gov/sir/2008/5023/44toomey.htm" target="_blank" rel="noopener">U.S. Geological Survey Scientific Investigations Report 2008-5023</a>, pages 117–138 (Karst Interest Group Proceedings, Bowling Green, KY, May 2008).
+That report contains two essays by <strong>Arthur N. Palmer</strong> (“Geology of the Mammoth Cave Area” and “Guide to the Historic Route of Mammoth Cave”) and a briefing paper by <strong>Rick Olson</strong> (“Biospeleology of Mammoth Cave”), all reprinted there with the authors’ and the National Park Service’s permission.
+<br><br>
+Their text and original figures are <strong>not reproduced here</strong>. This page summarizes their facts in new words, with new color diagrams. Read the originals in full in the
+<a href="https://pubs.usgs.gov/sir/2008/5023/44toomey.htm" target="_blank" rel="noopener">USGS report</a>.
+Every photo, map layer, and outside fact on this page is credited where it appears, and all sources are listed at the bottom.
+The text and diagrams were drafted with AI assistance (Claude, by Anthropic) and adapted for students by Chris Lowry, Department of Earth Sciences, University at Buffalo.
+</div>
+
+<ul class="toc">
+<li><a href="#mc-map-sec">1. Explore the landscape</a></li>
+<li><a href="#mc-section">2. Cross-section</a></li>
+<li><a href="#mc-rocks">3. Rock layers</a></li>
+<li><a href="#mc-passages">4. Passage shapes</a></li>
+<li><a href="#mc-time">5. Cave levels &amp; time</a></li>
+<li><a href="#mc-route">6. Historic Route</a></li>
+<li><a href="#mc-scallops">7. Scallop lab</a></li>
+<li><a href="#mc-life">8. Cave life</a></li>
+<li><a href="#mc-cons">9. Conservation</a></li>
+<li><a href="#mc-sources">Sources</a></li>
+</ul>
+
+<figure>
+<img src="https://www.nps.gov/common/uploads/cropped_image/primary/CB983A96-F60C-64FC-0A9073D7DD90773B.jpg?width=1600&quality=90&mode=crop" alt="A long staircase leading into the opening of a cave, surrounded by tall trees.">
+<figcaption>The Historic Entrance of Mammoth Cave, where the Historic Tour begins. Photo: NPS Photo / Thomas DiGiovannangelo, from the <a href="https://www.nps.gov/places/historic-entrance-of-mammoth-cave.htm" target="_blank" rel="noopener">National Park Service</a>.</figcaption>
+</figure>
+
+<h2>Why Mammoth Cave matters</h2>
+<p>Mammoth Cave is the longest known cave on Earth. When the 2008 guide was written, about 350 miles of connected passage had been mapped; the National Park Service now puts the figure at <strong>426 miles</strong>, and survey teams keep adding more. It lies inside Mammoth Cave National Park in south-central Kentucky, which became a World Heritage Site in 1981 and an International Biosphere Reserve in 1990.</p>
+<p>The region is a textbook example of <strong>karst</strong>: a landscape shaped mostly by rock dissolving rather than by streams cutting valleys. Instead of a branching network of creeks, you find sinkholes, streams that vanish into the ground, caves, and very large springs. Water that falls as rain on farm fields miles to the south travels through the cave and comes back to the surface at springs along the Green River.</p>
+<div class="update"><b>Updated since 2008:</b> cave length from the NPS article <a href="https://www.nps.gov/articles/000/exploring-the-worlds-longest-known-cave.htm" target="_blank" rel="noopener">“Exploring the World’s Longest Known Cave.”</a></div>
+
+<!-- ============ 1. MAP ============ -->
+<h2 id="mc-map-sec">1. Explore the landscape from above</h2>
+<p>Use the map to see the three landscapes this guide talks about: the flat, sinkhole-dotted <strong>Pennyroyal Plateau</strong> to the south and east, the higher, forested <strong>Chester Upland</strong> ridges that sit on top of the cave, and the deep valley of the <strong>Green River</strong>, where the cave’s water comes back out.</p>
+<div class="mapbar">
+<label>Base map:
+<select id="mc-base">
+<option value="aerial">Aerial photos (Esri World Imagery)</option>
+<option value="topo">USGS topographic map</option>
+<option value="imgtopo">USGS aerial + topo labels</option>
+</select></label>
+<label><input type="checkbox" id="mc-hs" checked> Shaded relief (USGS 3DEP lidar)</label>
+<label>Relief opacity <input type="range" id="mc-hso" min="0" max="100" value="45" style="width:110px"></label>
+</div>
+<div id="mc-map" role="application" aria-label="Interactive map of the Mammoth Cave area"></div>
+<p class="credit">Map: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Aerial imagery: Esri, Maxar, Earthstar Geographics and the GIS user community (Esri World Imagery). Topographic and imagery-topo maps: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map</a>. Shaded relief: USGS 3D Elevation Program (3DEP); if it can’t load, Esri World Hillshade is shown instead. Click elevations: <a href="https://apps.nationalmap.gov/epqs/" target="_blank" rel="noopener">USGS Elevation Point Query Service</a>. Marker locations: see the Sources list (USGS GNIS names data, NPS water-quality monitoring sites, NPS park coordinates, and a University of Cincinnati field-trip waypoint list).</p>
+
+<div class="q"><b>Try this on the map</b>
+<ol style="margin:6px 0 0 18px;padding:0">
+<li>Turn on the shaded relief and zoom in around Park City (marker 7). Count the round pits. Those are sinkholes on the Pennyroyal Plateau. Now look for surface streams there. What’s missing?</li>
+<li>Click the map on top of a ridge north of the visitor center, then click on the Green River. How much higher is the ridge? Compare both to the cave levels in Section 5 (about 500 to 690 feet above sea level).</li>
+<li>Find Turnhole Spring (marker 4). Zoom to the Green River there and in the aerial view. Where does all of that water come from? (Hint: look at Cedar Sink and Mill Hole to the south.)</li>
+</ol></div>
+
+<!-- ============ 2. CROSS-SECTION ============ -->
+<h2 id="mc-section">2. A slice through the landscape and the cave</h2>
+<p>The diagram below is a simplified slice from the southeast (left) to the northwest (right). <strong>Click any cave level, the river, or a sinkhole</strong> to read about it.</p>
+<div class="svgwrap"><svg id="mc-xs" viewBox="0 0 900 440" width="100%" role="img" aria-label="Cross-section from the Pennyroyal Plateau through the Chester Upland to the Green River, showing rock layers and cave levels"></svg></div>
+<div class="legend">
+<span><i class="sw" style="background:var(--cap)"></i>Sandstone caprock</span>
+<span><i class="sw" style="background:var(--girkin)"></i>Girkin Formation (limestone)</span>
+<span><i class="sw" style="background:var(--stegen)"></i>Ste. Genevieve Limestone</span>
+<span><i class="sw" style="background:var(--stlouis)"></i>St. Louis Limestone</span>
+<span><i class="sw" style="background:var(--sed)"></i>Cave passage with sediment fill</span>
+<span><i class="sw" style="background:var(--water)"></i>Water</span>
+</div>
+<div class="panel" id="mc-xs-info"><h4>Click part of the diagram</h4>Start with the sinkholes on the left and follow the water to the spring on the right.</div>
+<p class="credit">Original schematic drawn for this page. Elevations, rock units, and cave levels follow the facts described in Palmer’s “Geology of the Mammoth Cave Area” (in Toomey &amp; Olson, 2008). Vertical scale is greatly exaggerated, and passage sizes, shapes, and positions are illustrative only.</p>
+
+<h3>Reading the slice</h3>
+<p><strong>The sandstone lid.</strong> The cave formed in a stack of limestone layers deposited in a shallow sea roughly 330 to 340 million years ago (Mississippian Period). Over the cave, those limestones are capped by sandstone and shale, which water barely dissolves. That cap protects the highest, oldest passages from being destroyed by erosion. The layers tilt very gently, about 0.3°, toward the northwest.</p>
+<p><strong>Two plateaus.</strong> Where the caprock is still in place, the land stands high as the <strong>Chester Upland</strong>, with ridgetops near 800 feet above sea level cut by valleys. To the south and east the caprock has been stripped off, leaving the lower and much flatter <strong>Pennyroyal Plateau</strong>, about 150 to 200 feet below the ridgetops. Thousands of sinkholes pock its surface. The step between them is the <strong>Dripping Springs (Chester) Escarpment</strong>.</p>
+<p><strong>Where the water goes.</strong> All the mapped passages of the Mammoth Cave System are under the Chester Upland, yet dye tests show that much of the water flowing in the cave starts as sinking streams and sinkholes on the Pennyroyal Plateau. It moves northwest through the limestone and comes out at springs on the Green River, one of the few rivers in the area that stays on the surface year-round.</p>
+
+<figure class="two">
+<div><img src="https://www.nps.gov/common/uploads/grid_builder/maca/crop16_9/F25A9F32-D7CD-9A60-99446437A703EEA5.jpg?width=640&quality=80&mode=crop&format=webp" alt="A sinkhole filled with blue-green water.">
+<p class="credit">A water-filled sinkhole. Image: National Park Service, from the <a href="https://www.nps.gov/maca/learn/nature/geology.htm" target="_blank" rel="noopener">Mammoth Cave geology page</a>.</p></div>
+<div><img src="https://www.nps.gov/maca/learn/nature/images/River-Styx-Spring1000.jpg?maxwidth=650&autorotate=false" alt="Water falling off a rock ledge into a pool.">
+<p class="credit">Water falls from the rock ledges above River Styx Spring, one of the places where cave water meets the Green River. NPS Photo / Deb Spillman, from the <a href="https://www.nps.gov/maca/learn/nature/waterways.htm" target="_blank" rel="noopener">NPS waterways page</a>.</p></div>
+</figure>
+
+<div class="note"><b>Why karst springs are risky water supplies.</b> In most rocks, groundwater creeps slowly through tiny pores and cracks. In limestone, the busiest flow paths dissolve into open conduits, and water in a cave stream can move as fast as a surface creek. That means contaminants travel quickly and are hardly filtered at all. A well that hits a cave stream may have plenty of water but poor water quality.</div>
+
+<!-- ============ 3. ROCKS ============ -->
+<h2 id="mc-rocks">3. The rock layers</h2>
+<p>Click a layer to see what it is made of and what it does to the landscape and the cave. Bar heights are roughly proportional to thickness.</p>
+<div class="two">
+<div class="col" id="mc-col"></div>
+<div class="panel" id="mc-col-info"><h4>Click a layer</h4>From the top of a ridge down to the Green River you pass through every unit in the bold box.</div>
+</div>
+<p class="credit">Original diagram drawn for this page. Unit names, rock types, and thickness ranges follow Palmer’s Figure 6 and his text (in Toomey &amp; Olson, 2008), simplified: several thin Chester units are grouped together.</p>
+
+<div class="q"><b>Use the layers underground.</b> Each limestone breaks into many thinner beds, and each bed looks a bit different in a cave wall. The St. Louis has bands of chert (flint) that stick out of the walls; the Girkin has soft, shaly beds that weather back into recesses. Cavers use these beds like a ruler to tell how far they are below the bottom of the caprock. On the Historic Tour, try to spot a chert band and a recessed shaly bed.</div>
+
+<!-- ============ 4. PASSAGES ============ -->
+<h2 id="mc-passages">4. What passage shapes tell you</h2>
+<p>A passage’s cross-section records how the water that made it was flowing. Learn these four and you can read the history of a cave from its shapes.</p>
+<div class="three" id="mc-ptypes"></div>
+<div class="note">Rule of thumb: <b>tall and narrow = water ran downhill above the water table; round = the passage was full of water at or below the water table.</b> A downstream change from canyon to tube marks where the water table (and the Green River) stood when the passage formed.</div>
+
+<figure>
+<img src="https://www.nps.gov/common/uploads/grid_builder/maca/crop16_9/F18AE467-D1B1-DB33-18752CD9419B72FB.jpg?width=1300&quality=80&mode=crop&format=webp" alt="A park ranger standing in a large cave room with broken rock along the floor.">
+<figcaption>A large passage with breakdown (fallen rock) on the floor. Image: National Park Service, from the <a href="https://www.nps.gov/maca/learn/nature/geology.htm" target="_blank" rel="noopener">Mammoth Cave geology page</a>.</figcaption>
+</figure>
+
+<!-- ============ 5. TIME ============ -->
+<h2 id="mc-time">5. Cave levels: a record of the Green River cutting down</h2>
+<p>The cave’s passages span about 350 feet vertically. Canyons form at any height above the water table, but tubes cluster at a few elevations: about <strong>690, 600, 550, and 500 feet</strong> above sea level. Each cluster marks a time when the Green River held steady long enough for a level of tubes to form at its height. As the river cut its valley deeper, water abandoned the old passages for lower routes, leaving the upper levels dry.</p>
+<p>How do you date a passage? Quartz sand and gravel washed into the cave carry tiny amounts of radioactive aluminum-26 and beryllium-10, made by cosmic rays while the grains sat at the surface. Once buried in the cave, production stops and the two decay at different rates, so their ratio works as a burial clock reaching back about 5 million years (Granger, Fabel &amp; Palmer, 2001).</p>
+<div class="svgwrap"><svg id="mc-age" viewBox="0 0 900 410" width="100%" role="img" aria-label="Chart of cave level elevation against sediment burial age, showing older, higher levels and younger, lower levels"></svg></div>
+<p style="font-size:.9rem;margin-top:8px"><b style="color:#9a3412">A</b> ~2.5 Ma: widespread sediment fill, about when the first big North American glaciations began. &nbsp;<b style="color:#9a3412">B</b> ~1.5 Ma: drainage from the northeast diverted west to form the Teays River. &nbsp;<b style="color:#9a3412">C</b> ~1 Ma: the Teays diverted into the present Ohio River.</p>
+<p class="credit">Original chart drawn for this page from the elevations and ages given in Palmer’s “Geology of the Mammoth Cave Area” (in Toomey &amp; Olson, 2008), which summarizes the dating by Granger, Fabel &amp; Palmer (2001). Ages are approximate.</p>
+
+<h3>The story the levels tell</h3>
+<ul>
+<li><strong>2.5 to 4 million years ago:</strong> the river lowered slowly. Wide canyons and tubes formed in the two upper levels (above 550 feet), and the flat Pennyroyal surface formed at about the same height.</li>
+<li><strong>About 2.5 million years ago:</strong> sediment up to about 100 feet thick buried the upper passages and the Pennyroyal surface, around the time of the first big North American glaciations. Some passages are still completely filled.</li>
+<li><strong>About 1.5 to 1 million years ago:</strong> glaciers rearranged drainage in the eastern US. Rivers that used to drain north, and later west as the ancient <strong>Teays River</strong>, were pushed into the Ohio River, which suddenly became the largest river in the eastern US and cut down fast. The Green River, an Ohio tributary, followed. Tubes at 550 and 500 feet record short pauses in that cutting.</li>
+<li><strong>Since then:</strong> rapid down-cutting sent nearly all Pennyroyal surface streams underground. That is when today’s sinkhole plain began to form. The lowest passages, at the level of the Green River, are still carrying water.</li>
+</ul>
+
+<h3>Why is this cave so long?</h3>
+<div class="three">
+<div class="card"><h4>Big catchment</h4><p>About 100 square miles of land drains into the system.</p></div>
+<div class="card"><h4>Layered rock + caprock</h4><p>Bedding gives water many routes to divert to, and the sandstone lid keeps old upper passages from eroding away.</p></div>
+<div class="card"><h4>Stepwise river history</h4><p>Many small pauses in the river’s down-cutting built many separate levels stacked on top of one another.</p></div>
+</div>
+
+<!-- ============ 6. ROUTE ============ -->
+<h2 id="mc-route">6. The Historic Route, stop by stop</h2>
+<p>The Historic Tour gives the best look at the rock layers and the passage levels, plus the cave’s human history. The tour starts and ends at the Historic Entrance, the only natural opening into Mammoth Cave, created where a small tributary valley of the Green River cut into a big cave passage. Click a stop on the profile or in the list.</p>
+<div class="svgwrap"><svg id="mc-prof" viewBox="0 0 900 330" width="100%" role="img" aria-label="Elevation profile of the Historic Route stops"></svg></div>
+<ul class="stops" id="mc-stoplist"></ul>
+<div class="panel" id="mc-stop-info" style="margin-top:10px"><h4>Pick a stop</h4>Stops are colored by cave level.</div>
+<p class="credit">Stop sequence and features follow Palmer’s “Guide to the Historic Route of Mammoth Cave” (in Toomey &amp; Olson, 2008); descriptions and questions are written fresh for this page. Elevations are the levels he names; where he gives no number, the value is marked approximate. Tour routes change. Check current tours with the <a href="https://www.nps.gov/maca/planyourvisit/cave-tours.htm" target="_blank" rel="noopener">National Park Service</a>.</p>
+
+<!-- ============ 7. SCALLOPS ============ -->
+<h2 id="mc-scallops">7. Scallop lab: how fast did the water flow?</h2>
+<p>Many cave walls and floors are covered with <strong>scallops</strong>, spoon-shaped dissolution hollows. They are asymmetric: the <strong>steep side faces upstream</strong>, the side the water came from, much like ripples or dunes in reverse. Their size records how fast the water moved: small scallops mean fast flow, large ones mean slow flow. On the Historic Route, Black Snake Avenue has fine examples.</p>
+<div class="calc">
+<div>
+<label for="mc-sl"><b>Average scallop length:</b> <span id="mc-slv">5.0</span> cm</label>
+<input type="range" id="mc-sl" min="1" max="60" step="0.5" value="5">
+<p style="margin-top:10px">Estimated flow velocity:</p>
+<div class="big" id="mc-vel">55 cm/s</div>
+<p id="mc-vel2" style="color:var(--muted);font-size:.92rem"></p>
+<p style="font-size:.9rem">Rule of thumb used in the guide: <b>velocity (cm/s) ≈ 275 ÷ scallop length (cm)</b>. It is only approximate, because flow changes over time. Scallops mostly record the high flows that last enlarged the passage.</p>
+</div>
+<div class="svgwrap"><svg id="mc-scsvg" viewBox="0 0 420 200" width="100%" role="img" aria-label="Diagram of scallops with flow direction"></svg></div>
+</div>
+<p class="credit">The 275 ÷ length rule is the one given in Palmer’s Historic Route guide (in Toomey &amp; Olson, 2008). Calculator and scallop diagram made for this page.</p>
+<div class="q"><b>Field task.</b> Measure ten well-formed scallops (photos with a scale work too), average them, and estimate the velocity. Which way was the water flowing? Is that the same direction the tour walks?</div>
+
+<!-- ============ 8. LIFE ============ -->
+<h2 id="mc-life">8. Cave life</h2>
+<p>Mammoth Cave is one of the most biologically diverse caves in the world, with about 130 species that regularly live there. Biologists sort cave animals by how tied they are to caves:</p>
+<div class="three">
+<div class="card"><h4>Troglobites</h4><p>Fully cave-adapted, often eyeless and pale; cannot survive on the surface. Water-dwelling ones are called <i>stygobites</i>.</p></div>
+<div class="card"><h4>Troglophiles</h4><p>Can complete their whole life cycle either in caves or on the surface.</p></div>
+<div class="card"><h4>Trogloxenes</h4><p>Use caves for shelter or come in to hunt, but must leave to feed or breed.</p></div>
+</div>
+
+<h3>Sort the animals</h3>
+<p>Pick a category for each animal, then check the explanation.</p>
+<div class="game" id="mc-game"></div>
+<p class="credit">Species and categories from Olson’s “Biospeleology of Mammoth Cave” briefing paper (in Toomey &amp; Olson, 2008). Descriptions written for this page.</p>
+
+<h3>Where does the food come from?</h3>
+<p>There is no sunlight in the cave, so no plants. Almost all food comes in from the surface: washed in by floods and sinking streams, or carried in by animals. In the water, sinking streams and cave streams are really tributaries of the Green River, part of one river system whose middle section happens to run underground. Floods even push river water backward into the cave, bringing food with it.</p>
+<div class="svgwrap"><svg id="mc-web" viewBox="0 0 900 460" width="100%" role="img" aria-label="Diagram of how food energy enters the cave ecosystem"></svg></div>
+<p class="credit">Original diagram drawn for this page, summarizing the food sources and feeding links described in Olson’s briefing paper (in Toomey &amp; Olson, 2008). Simplified.</p>
+
+<div class="two">
+<figure><img src="https://www.nps.gov/maca/learn/images/Bat-photogenic_Kait-Evensen.jpg?maxwidth=650&autorotate=false" alt="A bat hanging on a rock wall near a cave entrance.">
+<figcaption>A bat near a cave entrance. NPS Photo / Kait Evensen, from the <a href="https://www.nps.gov/maca/learn/nature/animals.htm" target="_blank" rel="noopener">NPS animals page</a>.</figcaption></figure>
+<figure><img src="https://www.nps.gov/common/uploads/grid_builder/maca/crop1_1/726ACB2E-DD1A-187D-0EDCF2038670638B.jpg?width=640&quality=80&mode=crop&format=webp" alt="An orange cave salamander.">
+<figcaption>A cave salamander. Image: National Park Service, from the <a href="https://www.nps.gov/maca/learn/nature/animals.htm" target="_blank" rel="noopener">NPS animals page</a>.</figcaption></figure>
+</div>
+
+<p><strong>Bats then and now.</strong> About 150 years ago the cave was one of the world’s largest bat hibernation sites. Estimates for the Historic Section alone run to 9–12 million bats, mostly Indiana bats with gray bats and others. Their guano would have been a major food source. Today the populations are tiny, Indiana and gray bats are listed as endangered, and the park has worked to restore the Historic Entrance area to help bats return.</p>
+
+<!-- ============ 9. CONSERVATION ============ -->
+<h2 id="mc-cons">9. Protecting a cave you can’t see</h2>
+<p>Because the cave is fed from the surface through fast, unfiltered conduits, what happens on the land shows up in the cave. Olson’s 2003 briefing paper listed several issues:</p>
+<ul>
+<li><strong>Highway runoff.</strong> Interstate 65 crosses the area that recharges the cave. Spill-retention and runoff-filtering structures were planned to catch pollutants before they sink underground.</li>
+<li><strong>The railroad.</strong> In 2003, nothing was known about what might be reaching park waters from the CSX railroad.</li>
+<li><strong>Lampflora.</strong> Algae and moss grow around the electric lights in show caves. The park has tested light wavelengths that plants can’t use.</li>
+<li><strong>A downstream dam.</strong> Lock and Dam No. 6 on the Green River backed water up into the cave and degraded habitat for the endangered Kentucky cave shrimp.</li>
+</ul>
+<div class="update"><b>Updated since 2003–2008:</b> Lock and Dam No. 6 failed in November 2016 and was removed in 2017. The river at Houchin Ferry dropped about 8 to 10 feet as a result (<a href="https://parkplanning.nps.gov/houchinferry" target="_blank" rel="noopener">NPS planning page</a>; <a href="https://eec.ky.gov/Nature-Preserves/Locations/Pages/Green-River-Wild-River.aspx" target="_blank" rel="noopener">Kentucky Office of Nature Preserves</a>).</div>
+
+<div class="two">
+<figure><img src="https://www.nps.gov/maca/learn/nature/images/FB_IMG_1615996487210.jpg?maxwidth=650&autorotate=false" alt="Two park rangers pour green dye into a stream.">
+<figcaption>Dye tracing lets scientists follow water from the surface into the cave. NPS Photo, from the <a href="https://www.nps.gov/maca/learn/nature/hydrological-activity.htm" target="_blank" rel="noopener">NPS hydrology page</a>.</figcaption></figure>
+<figure><img src="https://www.nps.gov/maca/learn/nature/images/hydrology_1.JPG?maxwidth=650&autorotate=false" alt="Workers use heavy machinery to change filters in a large concrete box in the ground.">
+<figcaption>Underground filters keep parking-lot runoff out of the cave. NPS Photo, from the <a href="https://www.nps.gov/maca/learn/nature/hydrological-activity.htm" target="_blank" rel="noopener">NPS hydrology page</a>.</figcaption></figure>
+</div>
+
+<div class="q"><b>Discussion.</b> A tanker truck overturns on I-65 during a spring storm. Using the map and the cross-section, describe the path the spill could take and roughly how fast. Which spring would you sample first, and why? (Dye traces in the Turnhole basin have measured flood-pulse velocities above 1 km per hour; see Sources.)</div>
+
+<!-- ============ SOURCES ============ -->
+<h2 id="mc-sources">Sources and credits</h2>
+<h3>Primary source for this guide</h3>
+<ul class="sources">
+<li>Toomey, R.S., III, and Olson, R., 2008, Mammoth Cave National Park Tour, Tuesday Evening May 27, 2008, <i>in</i> Kuniansky, E.L., ed., U.S. Geological Survey Karst Interest Group Proceedings, Bowling Green, Kentucky, May 27–29, 2008: U.S. Geological Survey Scientific Investigations Report 2008-5023, p. 117–138. <a href="https://pubs.usgs.gov/sir/2008/5023/44toomey.htm" target="_blank" rel="noopener">pubs.usgs.gov/sir/2008/5023/44toomey.htm</a>. Contains:
+<ul>
+<li>Palmer, A.N., “Geology of the Mammoth Cave Area” (reprinted with permission of the author and Mammoth Cave National Park).</li>
+<li>Palmer, A.N., “Guide to the Historic Route of Mammoth Cave” (reprinted with permission of the author and Mammoth Cave National Park).</li>
+<li>Olson, R., 2003, “Biospeleology of Mammoth Cave: A Briefing Paper,” Mammoth Cave National Park.</li>
+</ul></li>
+<li>Granger, D.E., Fabel, D., and Palmer, A.N., 2001, Pliocene–Pleistocene incision of the Green River, Kentucky, determined from radioactive decay of cosmogenic <sup>26</sup>Al and <sup>10</sup>Be in Mammoth Cave sediments: GSA Bulletin, v. 113, no. 7, p. 825–836 (cited in Palmer’s essay).</li>
+</ul>
+<h3>Updates and other facts</h3>
+<ul class="sources">
+<li>Cave length (426 miles): National Park Service, <a href="https://www.nps.gov/articles/000/exploring-the-worlds-longest-known-cave.htm" target="_blank" rel="noopener">Exploring the World’s Longest Known Cave</a>.</li>
+<li>Lock and Dam No. 6 failure and removal: NPS, <a href="https://parkplanning.nps.gov/houchinferry" target="_blank" rel="noopener">Rehabilitate Houchin River Ferry Crossing Site</a>; Kentucky Office of Nature Preserves, <a href="https://eec.ky.gov/Nature-Preserves/Locations/Pages/Green-River-Wild-River.aspx" target="_blank" rel="noopener">Green River Wild River</a>.</li>
+<li>Turnhole basin size and flood-pulse velocities: Western Kentucky University thesis on the Turnhole Bend Groundwater Basin, <a href="https://digitalcommons.wku.edu/theses/681" target="_blank" rel="noopener">digitalcommons.wku.edu/theses/681</a>.</li>
+<li>River Styx–Echo River water exchange: NPS water-quality monitoring site description, <a href="https://www.waterqualitydata.us/provider/STORET/11NPSWRD_WQX/11NPSWRD_WQX-MACA_ERES" target="_blank" rel="noopener">Water Quality Portal, MACA_ERES</a>.</li>
+<li>Mill Hole as a sub-basin of the Turnhole Spring groundwater basin: Kentucky Geological Survey, <a href="https://www.uky.edu/KGS/gis/dyetrace.htm" target="_blank" rel="noopener">Karst Dye Traces reference list</a>.</li>
+</ul>
+<h3>Map marker locations</h3>
+<ul class="sources">
+<li>Visitor center area: NPS, <a href="https://www.nps.gov/articles/mammothcave.htm" target="_blank" rel="noopener">Kentucky: Mammoth Cave National Park</a> (GPS coordinates).</li>
+<li>Turnhole Spring, River Styx, Echo River (GNIS names data): via <a href="https://www.topozone.com/kentucky/edmonson-ky/spring/turnhole-spring/" target="_blank" rel="noopener">TopoZone</a> and <a href="https://topoquest.com/place-detail.php?id=504618" target="_blank" rel="noopener">TopoQuest</a>.</li>
+<li>Echo River Spring: NPS monitoring site location, <a href="https://www.waterqualitydata.us/provider/STORET/11NPSWRD_WQX/11NPSWRD_WQX-MACA_FP_ERES" target="_blank" rel="noopener">Water Quality Portal</a>.</li>
+<li>Cedar Sink overlook, Turnhole Bend overlook, Mill Hole: University of Cincinnati field-trip waypoints, <a href="https://homepages.uc.edu/~nashdb/courses/504/Mammoth%20Cave%20trip%20coordinates.htm" target="_blank" rel="noopener">Mammoth Cave trip coordinates</a>.</li>
+<li>Park City: <a href="https://en.wikipedia.org/wiki/Park_City,_Kentucky" target="_blank" rel="noopener">Wikipedia</a>. Hidden River Cave: <a href="https://showcaves.com/english/usa/showcaves/HiddenRiver.html" target="_blank" rel="noopener">Showcaves.com</a>.</li>
+</ul>
+<h3>Photos</h3>
+<p style="font-size:.9rem">All photos are from the National Park Service, Mammoth Cave National Park, and are credited under each image with a link to the NPS page they appear on. Photos credited “NPS Photo” are generally in the public domain; please keep the credit lines. The original figures and photos in the USGS report are not reproduced here.</p>
+<h3>Want to go further?</h3>
+<ul class="sources">
+<li>Groves, C., and Toomey, R., 2008, <a href="https://pubs.usgs.gov/sir/2008/5023/45groves.htm" target="_blank" rel="noopener">Field Trip Road Log: Karst Features of the Mammoth Cave Kentucky Area</a> (includes Turnhole Bend), same USGS report.</li>
+<li>May, M.T., Kuehn, K.W., Groves, C.G., and Meiman, J., 2005, <a href="https://www.uky.edu/KGS/geoky/fieldtrip/2005%20AIPG%20Guidebooks/MammothCave.pdf" target="_blank" rel="noopener">Karst Geomorphology and Environmental Concerns of the Mammoth Cave Region, Kentucky</a>, AIPG field guide.</li>
+<li>Palmer, A.N., 1981, <i>A Geological Guide to Mammoth Cave National Park</i>: Teaneck, N.J., Zephyrus Press.</li>
+<li>White, W.B., and White, E.L., eds., 1989, <i>Karst Hydrology: Concepts from the Mammoth Cave Area</i>: New York, Van Nostrand Reinhold.</li>
+</ul>
+
+</div><!-- /#mc-guide -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const $=id=>document.getElementById(id);
+
+/* ================= MAP ================= */
+(function(){
+  if(typeof L==='undefined'){ $('mc-map').innerHTML='<p style="padding:16px">The map library could not load. Check your connection, or your WordPress plan may be blocking scripts.</p>'; return; }
+  const map=L.map('mc-map',{scrollWheelZoom:false}).setView([37.14,-86.07],11);
+  map.on('focus',()=>map.scrollWheelZoom.enable());
+  const bases={
+    aerial:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'}),
+    topo:L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'USGS The National Map'}),
+    imgtopo:L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'USGS The National Map'})
+  };
+  let base=bases.aerial.addTo(map);
+  $('mc-base').addEventListener('change',e=>{map.removeLayer(base);base=bases[e.target.value].addTo(map);if(hs&&map.hasLayer(hs))hs.bringToFront();});
+  let hs;
+  try{
+    if(L.esri&&L.esri.imageMapLayer){
+      hs=L.esri.imageMapLayer({url:'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer',renderingRule:{rasterFunction:'Hillshade Gray'},opacity:.45,attribution:'USGS 3DEP'});
+      let failed=false; hs.on('error',()=>{ if(failed)return; failed=true; swapHS(); });
+    }
+  }catch(e){}
+  function swapHS(){ const on=hs&&map.hasLayer(hs); if(hs&&on)map.removeLayer(hs);
+    hs=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,opacity:$('mc-hso').value/100,attribution:'Hillshade &copy; Esri'});
+    if(on||$('mc-hs').checked)hs.addTo(map); }
+  if(!hs) swapHS(); else hs.addTo(map);
+  $('mc-hs').addEventListener('change',e=>{ if(e.target.checked)hs.addTo(map); else map.removeLayer(hs); });
+  $('mc-hso').addEventListener('input',e=>{ hs.setOpacity(e.target.value/100); });
+
+  const pts=[
+   {n:1,t:'site',ll:[37.186976,-86.101444],name:'Visitor center and Historic Entrance',d:'The Historic Entrance, the start of the Historic Tour (Section 6), is a short walk downhill from the visitor center. The ridge here is part of the Chester Upland, held up by sandstone caprock.'},
+   {n:2,t:'spring',ll:[37.18699,-86.11053],name:'River Styx (spring outlet)',d:'One of the cave’s underground rivers reaches the Green River here. When the Green River floods, river water can flow <i>into</i> River Styx Spring, pass through the cave, and come out at Echo River Spring, about 2 km underground. The cave streams sit at almost the same level as the river.'},
+   {n:3,t:'spring',ll:[37.17905,-86.10868],name:'Echo River Spring',d:'An outlet of the Echo River, one of the largest stream passages in the cave. Located from an NPS water-quality monitoring site.'},
+   {n:4,t:'spring',ll:[37.16552,-86.15772],name:'Turnhole Spring (Turnhole Bend)',d:'The largest spring draining the Mammoth Cave area. Its groundwater basin covers about 244 km², reaching south under I-65. The Turnhole Bend Nature Trail has an overlook here.'},
+   {n:5,t:'karst',ll:[37.14836,-86.15462],name:'Cedar Sink overlook',d:'A huge collapse sinkhole where an underground stream briefly comes to the surface and then sinks again. Compare its shape in aerial and shaded-relief views.'},
+   {n:6,t:'karst',ll:[37.11122,-86.11697],name:'Mill Hole',d:'A large sinkhole on the karst plain inside the Turnhole Spring groundwater basin. Water sinking here has been traced by dye studies.'},
+   {n:7,t:'karst',ll:[37.09417,-86.04833],name:'Park City: edge of the Pennyroyal Plateau',d:'Just south of here the land drops to the Pennyroyal Plateau, the sinkhole plain. Turn on shaded relief and zoom in to see sinkholes everywhere. The step up to the north is the Dripping Springs (Chester) Escarpment.'},
+   {n:8,t:'site',ll:[37.17623,-85.906143],name:'Hidden River Cave (Horse Cave)',d:'A show cave under the town of Horse Cave, once badly polluted by sewage and since restored. Its cleanup is a classic lesson in karst groundwater protection. Run by the American Cave Conservation Association.'}
+  ];
+  pts.forEach(p=>{
+    const icon=L.divIcon({className:'',html:'<div class="pin '+(p.t==='spring'?'spring':p.t==='karst'?'karst':'')+'">'+p.n+'</div>',iconSize:[26,26],iconAnchor:[13,13]});
+    L.marker(p.ll,{icon,title:p.name}).addTo(map).bindPopup('<h4>'+p.n+'. '+p.name+'</h4>'+p.d+'<br><button data-ll="'+p.ll+'" class="mc-elev" style="margin-top:6px">Get ground elevation here</button><div class="mc-elv-out"></div>');
+  });
+  const legend=L.control({position:'bottomleft'});
+  legend.onAdd=()=>{const d=L.DomUtil.create('div');d.style.cssText='background:#fff;padding:6px 8px;border-radius:6px;font-size:12px;line-height:1.6;box-shadow:0 1px 4px rgba(0,0,0,.3)';
+    d.innerHTML='<span style="color:#1d4e89">&#9679;</span> Spring &nbsp;<span style="color:#9a3412">&#9679;</span> Sinkhole / karst plain &nbsp;<span style="color:#0b6e4f">&#9679;</span> Site<br><i>Click anywhere for elevation</i>';return d;};
+  legend.addTo(map);
+
+  function elev(lat,lng,cb){
+    fetch('https://epqs.nationalmap.gov/v1/json?x='+lng+'&y='+lat+'&wkid=4326&units=Feet&includeDate=false')
+      .then(r=>r.json()).then(j=>{const v=parseFloat(j.value);cb(isFinite(v)?v:null);}).catch(()=>cb(null));
+  }
+  function fmt(v){ if(v==null)return 'Elevation service unavailable right now.';
+    let ctx=v<450?'about river level, like the active cave streams':v<520?'near the 500-ft cave level':v<575?'near the 550-ft cave level':v<640?'near the 600-ft (main) cave level':v<720?'near the highest (690-ft) cave level':'above all the cave levels; likely on sandstone caprock';
+    return '<b>'+Math.round(v)+' ft</b> above sea level ('+ctx+').<br><span style="font-size:11px;color:#666">USGS 3DEP via Elevation Point Query Service</span>'; }
+  map.on('click',e=>{ const pop=L.popup().setLatLng(e.latlng).setContent('Looking up elevation…').openOn(map);
+    elev(e.latlng.lat,e.latlng.lng,v=>pop.setContent(fmt(v))); });
+  map.on('popupopen',e=>{ const b=e.popup.getElement().querySelector('.mc-elev'); if(!b)return;
+    b.addEventListener('click',ev=>{ev.stopPropagation();const [la,ln]=b.dataset.ll.split(',').map(Number);const out=e.popup.getElement().querySelector('.mc-elv-out');out.textContent='Looking up…';elev(la,ln,v=>out.innerHTML=fmt(v));}); });
+})();
+
+/* ================= CROSS-SECTION ================= */
+(function(){
+  const s=$('mc-xs'), info=$('mc-xs-info');
+  const Y=e=>400-(e-350)*0.72;
+  const dip=x=>(760-x)*0.12;
+  const surf=[[30,612],[95,615],[103,612],[112,592],[121,612],[150,617],[159,615],[168,596],[177,615],[215,620],[245,628],[268,645],[285,740],[300,780],[322,798],[395,800],[412,786],[430,705],[465,694],[487,705],[505,790],[522,800],[645,804],[668,790],[702,650],[728,500],[748,428],[778,428],[800,500],[822,650],[850,770],[890,790]];
+  const defs=el('defs',{},s);
+  const cp=el('clipPath',{id:'mc-ground'},defs);
+  el('path',{d:'M'+surf.map(p=>p[0]+','+Y(p[1])).join(' L')+' L890,430 L30,430 Z'},cp);
+  const pat=el('pattern',{id:'mc-sedpat',width:6,height:6,patternUnits:'userSpaceOnUse'},defs);
+  el('rect',{width:6,height:6,fill:'#e9c46a'},pat); el('circle',{cx:2,cy:2,r:.9,fill:'#b08a2e'},pat); el('circle',{cx:5,cy:5,r:.7,fill:'#b08a2e'},pat);
+  const mk=el('marker',{id:'mc-arr',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);
+  el('path',{d:'M0 0L10 5L0 10z',fill:'#1d4e89'},mk);
+  el('rect',{x:0,y:0,width:900,height:440,fill:'#eaf4fb'},s);
+  const g=el('g',{'clip-path':'url(#mc-ground)'},s);
+  function band(top,bot,fill){ const xs=[]; for(let x=20;x<=900;x+=20)xs.push(x);
+    const t=xs.map(x=>x+','+Y(top+dip(x))), b=xs.slice().reverse().map(x=>x+','+Y(bot+dip(x)));
+    el('polygon',{points:t.concat(b).join(' '),fill},g); }
+  band(1200,720,'#d9b26f'); band(720,585,'#9ec9e2'); band(585,470,'#5b9bd5'); band(470,200,'#2f6690');
+  for(let x=40;x<900;x+=40){ el('line',{x1:x,x2:x+18,y1:Y(650+dip(x)),y2:Y(650+dip(x+18)),stroke:'rgba(255,255,255,.35)','stroke-width':1},g);
+    el('line',{x1:x+10,x2:x+28,y1:Y(530+dip(x)),y2:Y(530+dip(x+18)),stroke:'rgba(255,255,255,.3)','stroke-width':1},g);
+    el('line',{x1:x,x2:x+18,y1:Y(420+dip(x)),y2:Y(420+dip(x+18)),stroke:'rgba(255,255,255,.25)','stroke-width':1},g); }
+  el('path',{d:'M'+surf.map(p=>p[0]+','+Y(p[1])).join(' L'),fill:'none',stroke:'#3f6212','stroke-width':3},s);
+  [[316,792],[340,800],[370,801],[540,802],[580,803],[620,804],[860,776],[880,786]].forEach(p=>{el('circle',{cx:p[0],cy:Y(p[1])-6,r:6,fill:'#4d7c0f'},s);});
+  el('polygon',{points:'748,'+Y(428)+' 778,'+Y(428)+' 774,'+(Y(428)+6)+' 752,'+(Y(428)+6),fill:'#3a86ff'},s);
+  const levels={
+    upper:{c:'#a16207',title:'Upper levels (about 600–690 ft)',txt:'The oldest passages: broad canyons and tubes that formed 2.5 to 4 million years ago while the Green River lowered slowly. About 2.5 million years ago they were buried in sand and gravel, up to about 70 ft thick in places. Many are still partly or completely filled. The caprock overhead protects them. The Historic Tour’s main passages (Rotunda, Broadway, Audubon Avenue) are at about 600 ft.'},
+    l550:{c:'#c2410c',title:'550-ft level (level C)',txt:'Smaller tubes with little sediment fill, from a short pause in the river’s down-cutting. Sediment buried here dates to about 1.5 million years ago. On the Historic Tour, the Wooden Bowl Room and Black Snake Avenue are at this level.'},
+    l500:{c:'#b91c1c',title:'500-ft level (level D)',txt:'Another short pause, about 1.2 million years ago. Great Relief Hall is a classic tube at this level. Lower passages that formed at the same time could loop below the water table (for example River Hall, about 470 ft).'},
+    river:{c:'#1d4ed8',title:'Active river level (about 425 ft)',txt:'Today’s cave streams, such as River Styx and Echo River, run at almost the same elevation as the Green River and are still enlarging. This part of the cave floods every couple of decades, and brass markers in River Hall record past flood heights.'},
+    sink:{c:'#4d7c0f',title:'Sinkholes and sinking streams (Pennyroyal Plateau)',txt:'Rain and streams on the Pennyroyal Plateau disappear into sinkholes. Dye tracing shows that this water feeds many of the cave’s streams under the Chester Upland. Almost all surface drainage here went underground during the rapid river down-cutting of the last 2 million years.'},
+    spring:{c:'#1d4e89',title:'Springs on the Green River',txt:'Cave water comes back to the surface at springs along the Green River, the regional base level. The river level sets the level of the active cave streams.'},
+    shaft:{c:'#6b7280',title:'Vertical shaft',txt:'Water seeping down at the edge of the sandstone cap, or from the floor of a valley cut into the Chester Upland, dissolves round vertical shafts that cut across older levels. The largest shafts in Mammoth Cave are up to about 150 ft deep. Mammoth Dome, on the Historic Tour, is an exceptionally large shaft about 190 ft high.'}
+  };
+  function show(k){const L=levels[k];info.innerHTML='<h4 style="color:'+L.c+'">'+L.title+'</h4>'+L.txt;}
+  function tube(x,e,rx,ry,k,fill){ const gg=el('g',{class:'clickable'},s); gg.addEventListener('click',()=>show(k));
+    el('ellipse',{cx:x,cy:Y(e),rx,ry,fill:fill||'url(#mc-sedpat)',stroke:'#202124','stroke-width':2},gg); return gg;}
+  tube(360,690,30,9,'upper'); tube(560,692,34,9,'upper'); tube(420,602,26,10,'upper'); tube(525,600,28,10,'upper'); tube(615,598,22,9,'upper');
+  tube(470,552,20,7,'l550','#3a3a3a'); tube(640,549,22,7,'l550','#3a3a3a');
+  tube(380,502,18,7,'l500','#3a3a3a'); tube(565,500,20,7,'l500','#3a3a3a'); tube(690,498,16,6,'l500','#3a3a3a');
+  const sh=el('g',{class:'clickable'},s); sh.addEventListener('click',()=>show('shaft'));
+  el('rect',{x:452,y:Y(694),width:10,height:Y(440)-Y(694),fill:'#202124'},sh);
+  el('rect',{x:312,y:Y(760),width:8,height:Y(505)-Y(760),fill:'#202124'},sh);
+  const rv=el('g',{class:'clickable'},s); rv.addEventListener('click',()=>show('river'));
+  el('path',{d:'M250,'+Y(452)+' C350,'+Y(446)+' 450,'+Y(441)+' 550,'+Y(437)+' S700,'+Y(431)+' 752,'+Y(428),fill:'none',stroke:'#202124','stroke-width':12,'stroke-linecap':'round'},rv);
+  el('path',{d:'M250,'+Y(452)+' C350,'+Y(446)+' 450,'+Y(441)+' 550,'+Y(437)+' S700,'+Y(431)+' 752,'+Y(428),fill:'none',stroke:'#3a86ff','stroke-width':6,'stroke-linecap':'round'},rv);
+  [[112,592],[168,596]].forEach(p=>{ const gg=el('g',{class:'clickable'},s); gg.addEventListener('click',()=>show('sink'));
+    el('path',{d:'M'+p[0]+','+(Y(p[1])+4)+' C'+(p[0]+10)+','+(Y(p[1])+60)+' '+(p[0]+80)+','+(Y(470)-10)+' '+(p[0]+150)+','+Y(455),fill:'none',stroke:'#1d4e89','stroke-width':2,'stroke-dasharray':'5 4','marker-end':'url(#mc-arr)'},gg);
+    el('circle',{cx:p[0],cy:Y(p[1]),r:9,fill:'transparent'},gg); });
+  const sp=el('g',{class:'clickable'},s); sp.addEventListener('click',()=>show('spring'));
+  el('circle',{cx:752,cy:Y(428),r:8,fill:'#1d4e89',stroke:'#fff','stroke-width':2},sp);
+  el('text',{x:752,y:Y(428)+26,'text-anchor':'middle','font-size':12,fill:'#ffffff','font-weight':700},sp,'spring');
+  [400,500,600,700,800].forEach(e=>{ el('line',{x1:30,x2:36,y1:Y(e),y2:Y(e),stroke:'#52606d'},s); el('text',{x:4,y:Y(e)+4,'font-size':11,fill:'#52606d'},s,e); });
+  el('text',{x:4,y:22,'font-size':11,fill:'#52606d'},s,'feet above sea level');
+  [[690,'690 ft'],[600,'600'],[550,'550'],[500,'500']].forEach(a=>{ el('line',{x1:300,x2:740,y1:Y(a[0]),y2:Y(a[0]),stroke:'#ffffff','stroke-width':1,'stroke-dasharray':'2 5',opacity:.8},s); });
+  const lab=(x,y,t,o)=>el('text',Object.assign({x,y,'font-size':13,'font-weight':700,fill:'#1f2933'},o||{}),s,t);
+  lab(40,48,'SE'); lab(860,48,'NW');
+  lab(70,Y(612)-26,'Pennyroyal Plateau'); lab(70,Y(612)-12,'(sinkhole plain)',{'font-weight':400,'font-size':11});
+  lab(150,Y(700),'Dripping Springs',{'font-size':11,'font-weight':600}); lab(150,Y(700)+13,'Escarpment →',{'font-size':11,'font-weight':600});
+  lab(380,Y(800)-24,'Chester Upland (Mammoth Cave Ridge)');
+  lab(430,Y(705)-10,'karst valley',{'font-size':11,'font-weight':400});
+  lab(763,Y(428)-40,'Green',{'text-anchor':'middle','font-size':12}); lab(763,Y(428)-26,'River',{'text-anchor':'middle','font-size':12});
+  lab(330,Y(760)-2,'sandstone caprock',{'font-size':11,'font-weight':600,fill:'#5c3d00'});
+  lab(824,Y(640),'Girkin',{'font-size':11,'font-weight':600}); lab(824,Y(530),'Ste. Gen.',{'font-size':11,'font-weight':600,fill:'#fff'}); lab(824,Y(400),'St. Louis',{'font-size':11,'font-weight':600,fill:'#fff'});
+  lab(260,Y(452)+22,'active cave stream',{'font-size':11,'font-weight':600,fill:'#fff'});
+  lab(110,Y(470),'water sinks and flows',{'font-size':11,'font-weight':600,fill:'#fff'}); lab(110,Y(470)+13,'underground to the NW',{'font-size':11,'font-weight':600,fill:'#fff'});
+})();
+
+/* ================= ROCK COLUMN ================= */
+(function(){
+  const units=[
+   {n:'Caseyville Formation',a:'Pennsylvanian',t:'up to ~350 ft',h:46,c:'#c9a46a',d:'Sandstone and conglomerate that once capped the highest ridges. Its white quartz pebbles were washed into the cave and are the grains used to date cave sediments.',land:'Caps the highest ridges in places.',cave:'Source of the quartz gravel found in cave passages, such as on Sparks Avenue.'},
+   {n:'Upper Chester units',a:'Mississippian',t:'Leitchfield to Haney, ~150–300 ft',h:44,c:'#dcc08a',d:'Alternating sandstones, shales, and thin limestones (Leitchfield, Glen Dean, Hardinsburg, Haney), grouped here.',land:'Form ridge crests of the Chester Upland.',cave:'Mostly insoluble, so few caves form in them.'},
+   {n:'Big Clifty Sandstone',a:'Mississippian',t:'~50–60 ft',h:30,c:'#e3c27d',d:'The main sandstone caprock directly above the cave limestones.',land:'Holds up the Chester Upland and the Dripping Springs Escarpment. The Park Mammoth overlook stands on it.',cave:'The protective lid. Water entering at its eroded edges forms small tributary passages.'},
+   {n:'Girkin Formation',a:'Mississippian',t:'~135–140 ft',h:56,c:'#9ec9e2',d:'Thick limestone beds separated by thin, soft, shaly beds that recess into cave walls. Includes the Beaver Bend and Paoli members.',land:'Exposed in the face of the escarpment.',cave:'Upper cave levels. The Historic Entrance descends through it, and the Rotunda sits mostly in the Paoli Member.'},
+   {n:'Ste. Genevieve Limestone',a:'Mississippian',t:'~110–120 ft',h:48,c:'#5b9bd5',d:'Mostly thin-bedded limestones and dolomites (dolomite is a magnesium-rich cousin of limestone). Members include Joppa, Karnak, and Fredonia.',land:'Floors much of the sinkhole plain.',cave:'Where much of the cave is. Mammoth Dome exposes nearly the whole unit; Black Snake Avenue and Great Relief Hall are in its Fredonia Member.'},
+   {n:'St. Louis Limestone',a:'Mississippian',t:'~175–200 ft',h:72,c:'#2f6690',light:1,d:'Limestone with many beds of chert (flint) that stick out of cave walls. Its upper part has less chert.',land:'Floors much of the Pennyroyal sinkhole plain.',cave:'Lowest levels and today’s river passages. The contact with the Ste. Genevieve is visible in River Hall and Mammoth Dome.'},
+   {n:'Salem and older',a:'Mississippian',t:'—',h:34,c:'#8d99ae',light:1,d:'Salem, Harrodsburg, and Fort Payne units below the main cave limestones.',land:'Less soluble beds support some surface streams farther south.',cave:'Few caves.'}
+  ];
+  const col=$('mc-col'), info=$('mc-col-info');
+  units.forEach((u,i)=>{ const d=document.createElement('div'); d.className='unit'; d.style.height=u.h+'px'; d.style.background=u.c; if(u.light)d.style.color='#fff';
+    if(i>=3&&i<=5)d.style.boxShadow='inset 4px 0 0 #1f2933';
+    d.innerHTML='<span>'+u.n+'</span><small>'+u.t+'</small>';
+    d.addEventListener('click',()=>{col.querySelectorAll('.unit').forEach(x=>x.classList.remove('on'));d.classList.add('on');
+      info.innerHTML='<h4>'+u.n+' <span style="font-weight:400;color:#52606d">('+u.a+', '+u.t+')</span></h4><p>'+u.d+'</p><p><b>Landscape:</b> '+u.land+'</p><p style="margin:0"><b>Cave:</b> '+u.cave+'</p>';});
+    col.appendChild(d); });
+  const lbl=document.createElement('div'); lbl.style.cssText='font-size:.8rem;color:#52606d;padding:6px 10px;background:#f5f7fa'; lbl.textContent='Bold left edge = the three cave-forming limestones'; col.appendChild(lbl);
+})();
+
+/* ================= PASSAGE TYPES ================= */
+(function(){
+  const box=$('mc-ptypes');
+  const items=[
+   {k:'Canyon',w:'Above the water table',d:'Taller than wide and winding, cut as water ran downhill along the bedding, usually down the tilt of the beds. In Mammoth Cave, up to 10–30 ft wide and 80–100 ft high, though most are smaller.',svg:'<path d="M50 10 C40 40 60 60 46 90 C40 110 52 120 50 130 L58 130 C60 120 50 110 56 90 C70 60 52 40 62 10 Z" fill="#202124"/><path d="M48 126 h12" stroke="#3a86ff" stroke-width="4"/>'},
+   {k:'Shaft',w:'Above the water table',d:'Vertical, round or oval pits dissolved by water dropping down fractures. Most grew in stages, so their walls have drains at several heights. The largest are about 150 ft deep.',svg:'<ellipse cx="55" cy="18" rx="26" ry="7" fill="#202124"/><rect x="29" y="18" width="52" height="105" fill="#202124"/><ellipse cx="55" cy="123" rx="26" ry="7" fill="#202124"/><path d="M55 22 v90" stroke="#3a86ff" stroke-width="2" stroke-dasharray="3 4"/>'},
+   {k:'Tube',w:'At or below the water table',d:'Rounded, gently sloping, often winding passages formed while completely full of water. Some dip below the water table and rise again downstream.',svg:'<ellipse cx="55" cy="70" rx="46" ry="26" fill="#202124"/><path d="M14 74 h82" stroke="#3a86ff" stroke-width="3" opacity=".7"/>'},
+   {k:'Fissure',w:'Below the water table',d:'Straight, narrow slots that follow fractures. Many enlarged fractures show up in ceilings, but only a few small passages of this type can be followed.',svg:'<path d="M52 10 L58 10 L62 130 L48 130 Z" fill="#202124"/><path d="M20 20 L90 120" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>'}
+  ];
+  items.forEach(it=>{ const c=document.createElement('div'); c.className='card';
+    c.innerHTML='<svg viewBox="0 0 110 140" width="90" height="110" style="float:right;margin-left:8px;background:#9ec9e2;border-radius:6px">'+it.svg+'</svg><h4>'+it.k+'</h4><p style="color:#0b6e4f;font-weight:600;margin-bottom:4px">'+it.w+'</p><p>'+it.d+'</p>';
+    box.appendChild(c); });
+  box.className='two';
+})();
+
+/* ================= AGE CHART ================= */
+(function(){
+  const s=$('mc-age');
+  const X=a=>80+(4.5-a)/4.5*760, Y=e=>350-(e-400)/320*300;
+  el('rect',{x:80,y:Y(720),width:760,height:Y(400)-Y(720),fill:'#f8fafc',stroke:'#d9e2ec'},s);
+  [400,450,500,550,600,650,700].forEach(e=>{ el('line',{x1:80,x2:840,y1:Y(e),y2:Y(e),stroke:'#e4e7eb'},s); el('text',{x:72,y:Y(e)+4,'text-anchor':'end','font-size':12,fill:'#52606d'},s,e); });
+  [4,3,2,1,0].forEach(a=>{ el('text',{x:X(a),y:372,'text-anchor':'middle','font-size':12,fill:'#52606d'},s,a===0?'today':a+' Ma'); });
+  el('text',{x:460,y:394,'text-anchor':'middle','font-size':12,fill:'#52606d'},s,'Sediment burial age (millions of years ago) ← older   younger →');
+  el('text',{x:16,y:Y(560),'font-size':12,fill:'#52606d',transform:'rotate(-90 16 '+Y(560)+')','text-anchor':'middle'},s,'Passage elevation (ft above sea level)');
+  const ev=[[2.5,'widespread sediment fill; first big glaciations'],[1.5,'drainage diverted to form the Teays River'],[1.0,'Teays diverted into the present Ohio River']];
+  ev.forEach((v,i)=>{ el('line',{x1:X(v[0]),x2:X(v[0]),y1:Y(720),y2:Y(400),stroke:'#9a3412','stroke-dasharray':'4 4'},s);
+    el('circle',{cx:X(v[0]),cy:Y(720)-12,r:10,fill:'#9a3412'},s);
+    el('text',{x:X(v[0]),y:Y(720)-8,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#fff'},s,'ABC'[i]); });
+  el('rect',{x:X(4),y:Y(700),width:X(2.5)-X(4),height:Y(590)-Y(700),fill:'#e9c46a',opacity:.85,rx:6},s);
+  el('text',{x:(X(4)+X(2.5))/2,y:Y(650),'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#5c3d00'},s,'Upper levels');
+  el('text',{x:(X(4)+X(2.5))/2,y:Y(650)+16,'text-anchor':'middle','font-size':11,fill:'#5c3d00'},s,'~600–690 ft · 2.5–4 Ma');
+  [[1.5,550,'#f4a261','550-ft level · ~1.5 Ma'],[1.2,500,'#e76f51','500-ft level · ~1.2 Ma'],[0,425,'#3a86ff','river level · active today']].forEach(p=>{
+    el('circle',{cx:X(p[0]),cy:Y(p[1]),r:9,fill:p[2],stroke:'#fff','stroke-width':2},s);
+    el('text',{x:X(p[0])-(p[0]===0?14:-14),y:Y(p[1])+4,'font-size':12,'font-weight':700,'text-anchor':p[0]===0?'end':'start',fill:'#1f2933'},s,p[3]); });
+  el('path',{d:'M'+X(2.5)+','+Y(595)+' L'+X(1.5)+','+Y(550)+' L'+X(1.2)+','+Y(500)+' L'+X(0)+','+Y(425),fill:'none',stroke:'#52606d','stroke-width':1.5,'stroke-dasharray':'2 4'},s);
+  el('text',{x:X(2.05),y:Y(585),'font-size':11,fill:'#52606d','text-anchor':'middle'},s,'Green River cuts down');
+})();
+
+/* ================= HISTORIC ROUTE ================= */
+(function(){
+  const lvlColor=e=>e>=590?'#d4a017':e>=540?'#f4a261':e>=490?'#e76f51':'#3a86ff';
+  const S=[
+   {n:'Historic Entrance',e:600,d:'The cave’s only natural opening, made where a small valley draining to the Green River cut into a large passage. The steep path down crosses the Beaver Bend Member of the Girkin Formation and reaches the main level at about 600 ft.',q:'Why would the only natural entrance be at the edge of a valley rather than on a ridgetop?'},
+   {n:'Houchin’s Narrows',e:600,d:'A short passage in the Paoli Member leading to the Rotunda. Probably the youngest of the three passages that meet at the Rotunda, a later diversion route for the underground water.',q:'What evidence would you look for to decide which of two joined passages is older?'},
+   {n:'The Rotunda',e:600,d:'A big junction where three passages meet at the same level. Look for the early-1800s saltpeter works: leaching vats and hollow wooden pipes, used to make nitrate for gunpowder around the War of 1812. The walls show the Paoli Member, with the shaly Bethel Member as a ledge near the ceiling and a crumbly recessed niche at the base of the Paoli near the floor.',q:'These huge passages are only the top third of canyons once up to ~80 ft deep. What filled the rest?'},
+   {n:'Broadway and the “Methodist Church”',e:600,d:'The tour heads up Broadway in the direction the water once came from. Stream action and saltpeter miners removed some of the sediment, so the floor drops into the Ste. Genevieve while the ceiling stays level. About 1,000 ft past the Rotunda the passage splits into two levels.',q:'If one level splits into two, each half as high, what does the full height of Broadway represent?'},
+   {n:'Gothic Avenue crossover',e:600,d:'The upper branch reappears, crosses over the Main Cave, and heads off as Gothic Avenue, a tube about 15–20 ft high. Two passages at slightly different heights explain Broadway’s great height.',q:'Sketch a cross-section of the two branches at the Methodist Church and again where Gothic Avenue crosses over.'},
+   {n:'Giant’s Coffin',e:600,d:'An enormous block of breakdown (collapsed ceiling rock). The trail leaves the Main Cave here through Dante’s Gateway, a narrow canyon that once drained water down to lower levels.',q:'What makes ceiling rock collapse in a cave that is no longer actively dissolving?'},
+   {n:'Wooden Bowl Room',e:550,d:'A wide, low room at level C (about 550 ft) where several passages cross, named for a prehistoric wooden bowl found here. The flat ceiling is the thick-bedded Karnak Member.',q:'Why do flat ceilings so often follow a single thick bed?'},
+   {n:'Black Snake Avenue',e:550,d:'The tour’s first tube: a rounded passage at level C in the crystalline F3 unit of the Fredonia Member, with a smooth yellow dolomite floor. Look for fissures in the ceiling, a tiny maze of tubes along bedding contacts, grooved walls, and excellent scallops.',q:'One idea is that the ceiling fissures formed where two different waters mixed. Another is that floods forced aggressive water into cracks under pressure. Which do the nearby features support?'},
+   {n:'Bottomless Pit',e:550,d:'A typical vertical shaft, about 100 ft deep below the trail and 60 ft high above it, now crossed by a bridge. Water drains from the surface through narrow canyons into shafts like this and on down to the active passages near river level.',q:'The tube here formed near river level, yet now sits far above it. What happened?'},
+   {n:'Scotchman’s Trap and Fat Man’s Misery',e:500,d:'Stairs drop to low, wide passages in dolomitic limestone at level D (about 500 ft). Fat Man’s Misery is a keyhole-shaped canyon, wide at the top and only about a foot wide near the floor.',q:'A keyhole shape combines two passage types. Which two, and in what order did they form?'},
+   {n:'Great Relief Hall',e:500,d:'A classic tube at level D. Look for joints enlarged upward in the ceiling, “dikes” of chert sticking down because they resist dissolving, and a pock-marked dolomite bed low on the walls. (It also has the restrooms, hence the name.)',q:'The pock-marked dolomite bed shows up at two other spots on the tour. Can you find them?'},
+   {n:'River Hall',e:470,d:'The tube drops 20–30 ft to about 470 ft, part of a loop that once ran below the water table. The Ste. Genevieve / St. Louis contact appears as a sharp bedding contact near the old bowl-shaped lights. Brass markers show recent flood heights. The opening below leads to River Styx and Echo River at Green River level (about 425 ft), still actively enlarging.',q:'Large ceiling scallops show the old flow came from River Styx. How can passages spanning 75 ft of elevation all have formed when the river stood at 500 ft?'},
+   {n:'Sparks Avenue',e:475,approx:1,d:'A wide, low tube along the Ste. Genevieve / St. Louis contact, its walls banked with sand and white quartz gravel from the Caseyville Formation. At Leopard’s Arch the passage climbs along a joint. Cross-beds in the sand and the wall scallops show water was forced upward here, like water in a hose.',q:'Use the cross-beds and scallops to decide which way the water flowed. Does it match the way you are walking?'},
+   {n:'Mammoth Dome',e:490,approx:1,d:'One of the largest shafts in the cave, about 190 ft high, cutting through the whole Ste. Genevieve and into the St. Louis. A staircase climbs almost to the top. The Ruins of Karnak are pillars of Fredonia limestone sculpted by falling water. Water probably comes from a sinkhole almost directly above.',q:'The contact between the Ste. Genevieve and the St. Louis is 7 ft below the lowest balcony. Can you see it?'},
+   {n:'Little Bat Avenue → Audubon Avenue → exit',e:600,d:'A tube at level B along the Aux Vases / Joppa contact that once drained Audubon Avenue. It opens into huge Audubon Avenue, which leads back to the Rotunda and the Historic Entrance.',q:'Trace the whole loop on the profile. How many levels did you visit, and which was the oldest?'}
+  ];
+  const s=$('mc-prof'), info=$('mc-stop-info'), list=$('mc-stoplist');
+  const X=i=>60+i*(740/(S.length-1)), Y=e=>40+(640-e)/220*240;
+  [{e:690,t:'690'},{e:600,t:'600 (level B)'},{e:550,t:'550 (C)'},{e:500,t:'500 (D)'},{e:425,t:'~425 river'}].forEach(l=>{
+    el('line',{x1:50,x2:815,y1:Y(l.e),y2:Y(l.e),stroke:'#e4e7eb'},s); el('text',{x:822,y:Y(l.e)+4,'font-size':11,fill:'#52606d'},s,l.t); });
+  el('text',{x:50,y:22,'font-size':12,fill:'#52606d'},s,'Elevation (ft) along the Historic Route; hollow dots = approximate');
+  el('path',{d:'M'+S.map((p,i)=>X(i)+','+Y(p.e)).join(' L'),fill:'none',stroke:'#9aa5b1','stroke-width':3},s);
+  el('path',{d:'M'+X(11)+','+Y(470)+' L'+X(11)+','+Y(425),stroke:'#3a86ff','stroke-width':2,'stroke-dasharray':'3 3'},s);
+  el('text',{x:X(11)+6,y:Y(428),'font-size':11,fill:'#1d4e89'},s,'view to River Styx');
+  const dots=[];
+  function pick(i){ const p=S[i]; dots.forEach((d,j)=>d.setAttribute('r',j===i?13:9));
+    list.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));
+    info.innerHTML='<h4><span class="dot" style="background:'+lvlColor(p.e)+'">'+(i+1)+'</span> '+p.n+' <span style="font-weight:400;color:#52606d">· '+(p.approx?'≈':'')+p.e+' ft</span></h4><p>'+p.d+'</p><p style="margin:0;color:#5b21b6"><b>Think about it:</b> '+p.q+'</p>'; }
+  S.forEach((p,i)=>{ const g=el('g',{class:'clickable'},s); g.addEventListener('click',()=>pick(i));
+    const c=el('circle',{cx:X(i),cy:Y(p.e),r:9,fill:p.approx?'#fff':lvlColor(p.e),stroke:lvlColor(p.e),'stroke-width':p.approx?3:2},g); dots.push(c);
+    el('text',{x:X(i),y:Y(p.e)+4,'text-anchor':'middle','font-size':10,'font-weight':700,fill:p.approx?'#1f2933':'#fff','pointer-events':'none'},g,i+1);
+    const li=document.createElement('li'); li.innerHTML='<button><span class="dot" style="background:'+lvlColor(p.e)+'">'+(i+1)+'</span>'+p.n+'</button>';
+    li.querySelector('button').addEventListener('click',()=>pick(i)); list.appendChild(li); });
+})();
+
+/* ================= SCALLOPS ================= */
+(function(){
+  const r=$('mc-sl'), s=$('mc-scsvg');
+  function draw(L){ while(s.firstChild)s.removeChild(s.firstChild);
+    el('rect',{x:0,y:0,width:420,height:200,fill:'#9ec9e2',rx:8},s);
+    const w=Math.max(14,Math.min(120,L*4)); let d='M0,120';
+    for(let x=0;x<420;x+=w){ d+=' L'+(x+w*0.15)+','+(120+w*0.28)+' Q'+(x+w*0.75)+','+(120+w*0.05)+' '+(x+w)+',120'; }
+    d+=' L420,200 L0,200 Z'; el('path',{d,fill:'#5b9bd5',stroke:'#2f6690','stroke-width':1.5},s);
+    el('rect',{x:0,y:0,width:420,height:118,fill:'#dbeafe',opacity:.6},s);
+    const defs=el('defs',{},s); const m=el('marker',{id:'mc-fa',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},defs); el('path',{d:'M0 0L10 5L0 10z',fill:'#1d4e89'},m);
+    el('line',{x1:60,x2:360,y1:60,y2:60,stroke:'#1d4e89','stroke-width':3,'marker-end':'url(#mc-fa)'},s);
+    el('text',{x:210,y:48,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#1d4e89'},s,'flow direction');
+    el('text',{x:10,y:190,'font-size':11,fill:'#fff'},s,'steep side faces upstream (left); gentle side downstream');
+  }
+  function upd(){ const L=parseFloat(r.value); const v=275/L; $('mc-slv').textContent=L.toFixed(1);
+    $('mc-vel').textContent=(v>=10?Math.round(v):v.toFixed(1))+' cm/s';
+    $('mc-vel2').textContent='= '+(v/100).toFixed(2)+' m/s ≈ '+(v*0.0223694).toFixed(2)+' mph'; draw(L); }
+  r.addEventListener('input',upd); upd();
+})();
+
+/* ================= SORTING GAME ================= */
+(function(){
+  const A=[
+   {n:'Kentucky cave shrimp',s:'Palaemonias ganteri',a:'Troglobite',w:'A stygobite (water-dwelling troglobite) found only in base-level streams, and federally endangered.'},
+   {n:'Southern cavefish',s:'Typhlichthys subterraneus',a:'Troglobite',w:'Eyeless and fully cave-adapted. It and the northern cavefish (Amblyopsis spelaea) split upstream and downstream habitats.'},
+   {n:'Cave crayfish',s:'Orconectes pellucidus',a:'Troglobite',w:'White, slender, and eyeless. It lives anywhere from big rivers to tiny streams and can even travel out of water.'},
+   {n:'Surface crayfish',s:'Cambarus tenebrosus',a:'Troglophile',w:'A robust crayfish that lives in caves and on the surface, often where food is plentiful.'},
+   {n:'Spring cavefish',s:'Chologaster agassizi',a:'Troglophile',w:'Found in organic-rich spots in caves but not restricted to them.'},
+   {n:'Blind cave beetle',s:'Neaphaenops tellkampfi',a:'Troglobite',w:'Excellent at digging up buried cave cricket eggs. After cave crickets it is the most abundant animal in the cave.'},
+   {n:'Cave harvestman',s:'Phalangodes armata',a:'Troglobite',w:'A “daddy longlegs” that preys on springtails living on flood-deposited organic films.'},
+   {n:'Indiana bat',s:'Myotis sodalis',a:'Trogloxene',w:'Hibernates and roosts in caves but feeds outside. Once numbered in the millions in park caves; now endangered.'},
+   {n:'Raccoon',s:'Procyon lotor',a:'Trogloxene',w:'Comes in to eat bats and cave crickets, leaving scat that feeds its own small community.'}
+  ];
+  const box=$('mc-game');
+  A.forEach(x=>{ const c=document.createElement('div'); c.className='card';
+    c.innerHTML='<h4>'+x.n+'</h4><p><i>'+x.s+'</i></p><div class="btns"><button>Troglobite</button><button>Troglophile</button><button>Trogloxene</button></div><div class="fb"></div>';
+    c.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ const ok=b.textContent===x.a; const fb=c.querySelector('.fb');
+      fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'Yes, ':'Not quite. It’s a ')+x.a.toLowerCase()+(ok?'. ':'. ')+'<span style="font-weight:400;color:#1f2933">'+x.w+'</span>'; }));
+    box.appendChild(c); });
+})();
+
+/* ================= FOOD WEB ================= */
+(function(){
+  const s=$('mc-web');
+  el('rect',{x:0,y:0,width:900,height:92,fill:'#ecfccb'},s); el('rect',{x:0,y:92,width:900,height:368,fill:'#e5e7eb'},s);
+  el('line',{x1:0,x2:900,y1:92,y2:92,stroke:'#3f6212','stroke-width':3},s);
+  el('text',{x:12,y:22,'font-size':13,'font-weight':700,fill:'#3f6212'},s,'SURFACE: forest, river, and (formerly) prairie');
+  el('text',{x:888,y:114,'text-anchor':'end','font-size':13,'font-weight':700,fill:'#374151'},s,'CAVE: no light, no plants');
+  const defs=el('defs',{},s); const m=el('marker',{id:'mc-wa',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},defs); el('path',{d:'M0 0L10 5L0 10z',fill:'#52606d'},m);
+  function box(x,y,w,h,t,sub,fill){ el('rect',{x,y,width:w,height:h,rx:8,fill:fill||'#fff',stroke:'#9aa5b1'},s);
+    el('text',{x:x+w/2,y:y+20,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#1f2933'},s,t);
+    if(sub)sub.forEach((l,i)=>el('text',{x:x+w/2,y:y+37+i*14,'text-anchor':'middle','font-size':11,fill:'#52606d'},s,l)); }
+  function arr(x1,y1,x2,y2){ el('line',{x1,y1,x2,y2,stroke:'#52606d','stroke-width':1.8,'marker-end':'url(#mc-wa)'},s); }
+  const cols=[30,250,470,690], w=180;
+  [['Floods & sinking streams','#dbeafe'],['Cave crickets','#fef3c7'],['Bats (once millions)','#fef3c7'],['Woodrats & raccoons','#fef3c7']].forEach((b,i)=>box(cols[i],36,w,46,b[0],null,b[1]));
+  [['Organic debris',['in water and on mud banks']],['Cricket guano + eggs',['most important today']],['Bat guano',['now minor: bats are rare']],['Scat latrines',['woodrat and raccoon']]].forEach((b,i)=>box(cols[i],132,w,62,b[0],b[1]));
+  cols.forEach(x=>{arr(x+w/2,82,x+w/2,130); arr(x+w/2,194,x+w/2,248);});
+  box(30,250,840,62,'Grazers and decomposers',['worms, copepods, springtails, millipedes, bristletails, fly larvae, snails, isopods, amphipods'],'#ede9fe');
+  arr(450,312,450,358);
+  box(30,360,840,62,'Predators',['cave beetles, harvestmen, pseudoscorpions, spiders, mites, cavefish, crayfish, cave salamander'],'#fee2e2');
+  el('text',{x:450,y:446,'text-anchor':'middle','font-size':11.5,fill:'#52606d'},s,'Shortcut: blind cave beetles dig up and eat cricket eggs directly.');
+})();
+})();
+</script>
+</body>
+</html>
